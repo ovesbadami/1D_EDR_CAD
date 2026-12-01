@@ -1,6 +1,6 @@
 clc;
 clear ;
-close all;
+%close all;
 
 x = date;
 year = x(end-3:end);
@@ -28,14 +28,15 @@ elseif (Sims_Constant.MODE == "SelfConsistent")
         Silo.V(1) = GateBias+Silo.BuiltinPotLeft-Device_param.WFDiff;
         
         for BackGateBias = Device_param.MinBackGateBias:Device_param.BackGateBiasStep:Device_param.MaxBackGateBias
-            fprintf("Gate Bias: %.3f V \n",GateBias);
-            fprintf("Back Gate Bias: %.3f V\n",BackGateBias);
     
             Silo.V(end) = BackGateBias+Silo.BuiltinPotRight-Device_param.WFDiff;
             if (strcmp(Device_param.Double_Gate_Symmetry,"YES") && GateBias ~= BackGateBias)
                 continue
             end
             
+            fprintf("Gate Bias: %.3f V \n",GateBias);
+            fprintf("Back Gate Bias: %.3f V\n",BackGateBias);
+
             if (Material_cons.MatType(Mesh.Material(Mesh.Number_Mesh_point)) == 's')
                 Silo.V(end) = Silo.BuiltinPotRight;
                 fprintf("\tResetting the backgate bias to zero as there is no backgate\n");
@@ -56,7 +57,7 @@ elseif (Sims_Constant.MODE == "SelfConsistent")
                 Silo.EigenEnergy = Sort_Eigen_Energies;
                 Silo.EigenVector = Sort_Eigen_Vectors;
             elseif (Sims_Constant.eQuantumCorrection == 2)
-                Factor = IMLDA(Global_cons, Sims_Constant, Material_cons, Mesh);
+                [Factor, FactorL, FactorR] = IMLDA(Global_cons, Sims_Constant, Material_cons, Mesh);
                 Silo.QCorrMultFactor = Factor;
             end
             if (Sims_Constant.hQuantumCorrection == 1)
@@ -67,10 +68,8 @@ elseif (Sims_Constant.MODE == "SelfConsistent")
                 Silo.hEigenVector = Sort_Eigen_Vectors;
             end
     
-            
             [n_, p_, n2D, p2D] = CARRIER_CONCENTRATION(Global_cons,Material_cons,Mesh_cons,Device_param,Mesh,Sims_Constant,Silo);
-            
-            
+                   
             if (max(abs((Silo.n-n_))) == 0 || max(abs(n_)) == 0 )
                 ErrorN(iteration) = 0;
             else
@@ -97,9 +96,11 @@ elseif (Sims_Constant.MODE == "SelfConsistent")
                 break;
             end
         end
-        end
-        
         WriteDataToFiles(Global_cons,Material_cons,Mesh_cons,Device_param,Mesh,Sims_Constant,Silo,GateBias, BackGateBias)
+
+    end
+        
+  
         %    [GateCurrent] = GateLeakageCurrent(GateBias, Global_cons,Material_cons,Mesh_cons,Device_param,Mesh,Sims_Constant,Silo);
     %    printf("%e %e \n",0.5*sum(sum(n2D))*1E-4*(1E-13), sum(sum(GateCurrent.Ig))*1E-4);
     %    printf("%e %e \n",GateBias, GateCurrent.Ig_total*1E-4 )

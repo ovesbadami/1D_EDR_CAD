@@ -1,10 +1,7 @@
-function [Factor] = IMLDA(Global_cons, Sims_Constant, Material_cons, Mesh)
+function [Factor, FactorL, FactorR] = IMLDA(Global_cons, Sims_Constant, Material_cons, Mesh)
 
-mt = Sims_Constant.MLDAeConfMass(1)*Global_cons.Free_electron_mass;
-ml = Sims_Constant.MLDAeConfMass(2)*Global_cons.Free_electron_mass;
-
-lambdaT2 = (2*mt*Global_cons.Boltzmann_cons*Global_cons.TEMPERATURE/Global_cons.hbar^2);
-lambdaL2 = (2*ml*Global_cons.Boltzmann_cons*Global_cons.TEMPERATURE/Global_cons.hbar^2);
+mconf = Sims_Constant.MLDAeConfMass*Global_cons.Free_electron_mass;
+lambdaL2 = (2*mconf*Global_cons.Boltzmann_cons*Global_cons.TEMPERATURE/Global_cons.hbar^2);
 
 LastFrontOxideNode = -5;
 FirstBackOxideNode = -5;
@@ -25,7 +22,11 @@ FirstBackOxideNode = -5;
                 z = Mesh.Width(i)- Mesh.Width(LastFrontOxideNode);
             elseif (i > LastFrontOxideNode && i < FirstBackOxideNode) % Double Gate
                 z1 = Mesh.Width(i)- Mesh.Width(LastFrontOxideNode);
+                FactorL(i) = (1-exp(-lambdaL2*z1*z1));
+
                 z2 = Mesh.Width(FirstBackOxideNode)- Mesh.Width(i);
+                FactorR(i) = (1-exp(-lambdaL2*z2*z2));
+
                 if (z1>z2)
                   z = z2;
                 elseif (z1<z2)
@@ -34,11 +35,8 @@ FirstBackOxideNode = -5;
             else 
                 z = 0;
             end
-            zSq = z*z;    
-            Factor(i) = (1.01-(2/3)*exp(-lambdaT2*zSq)-(1/3)*exp(-lambdaL2*zSq));
+            zSq = (z+Sims_Constant.MLDA_eBarrPosCorr)*(z+Sims_Constant.MLDA_eBarrPosCorr);    
+            Factor(i) = (1-exp(-lambdaL2*zSq));
             % QuantumCorrection(i) = -(Global_cons.Boltzmann_cons*Global_cons.TEMPERATURE/Global_cons.Electron_charge)*log(Factor);
     end
 end
-
-
-

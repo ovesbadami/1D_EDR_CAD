@@ -37,9 +37,9 @@ for i=1:num_of_lines
       break
     end
     
-    if (txt(1:2) == '//')
-      continue
-    end
+%    if (txt(1:2) == '//')
+%      continue
+%    end
 
     indexS = 1;
 %    IndexM = index(txt,":");
@@ -67,8 +67,9 @@ for i=1:num_of_lines
         Sims_Constant.hQuantumCorrection = str2double(txt(IndexM+1:IndexE-1));
     elseif strcmp(txt(indexS:IndexM-1),"MLDA_eCONF_MASSES")
         temp = strsplit(txt(IndexM+1:IndexE-1));
-        Sims_Constant.MLDAeConfMass(1)= str2double(temp(1,1));
-        Sims_Constant.MLDAeConfMass(2)= str2double(temp(1,2));
+        Sims_Constant.MLDAeConfMass= str2double(temp(1,1));
+    elseif (strcmp(txt(indexS:IndexM-1),"MLDA_eBarrPosCorr"))
+        Sims_Constant.MLDA_eBarrPosCorr = str2double(txt(IndexM+1:IndexE-1));
     elseif strcmp(txt(indexS:IndexM-1),"NO_OF_VALLEYS")
         Sims_Constant.NoOfValleys = str2double(txt(IndexM+1:IndexE-1));
     elseif strcmp(txt(indexS:IndexM-1),"NO_EIGEN_PER_VALLEY")
@@ -76,7 +77,7 @@ for i=1:num_of_lines
     elseif strcmp(txt(indexS:IndexM-1),"MESH_SPATIAL_DISTANCE_m")
         Mesh_cons.Spatial_distance = str2double(txt(IndexM+1:IndexE-1));
     elseif strcmp(txt(indexS:IndexM-1),"SYMMETRIC_DOUBLE_GATE")
-        Device_param.Double_Gate_Symmetry = str2double(txt(IndexM+1:IndexE-1));
+        Device_param.Double_Gate_Symmetry = txt(IndexM+1:IndexE-1);
     elseif strcmp(txt(indexS:IndexM-1),"GATE_BIAS")
         temp = strsplit(txt(IndexM+1:IndexE-1));
         Device_param.MinGateBias = str2double(temp(1,1));
@@ -130,9 +131,9 @@ for i=1:1:Device_param.NoOfDomains
           break
         end
 
-        if (txt(1:2) == '//')
-            continue
-        end
+  %      if (txt(1:2) == '//')
+  %          continue
+  %      end
 
         indexS = 1;
 %         IndexM = index(txt,":");

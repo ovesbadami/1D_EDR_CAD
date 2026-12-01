@@ -1,5 +1,6 @@
-clc
-close all
+%clc
+%close all
+hold all
 Valley = 1;
 
 dx = Mesh_cons.Spatial_distance;
@@ -14,23 +15,23 @@ end
 grid on
 
 figure(1)
-plot(x,Silo.n,'o-','linewidth', 3)
+semilogy(x,Silo.n,'-o','linewidth', 3)
 ylabel('Electron Concentration [m^{-3}]')
 xlabel('Position [nm]')
 %axis ("tic", "tight");
 set(gca, "linewidth", 2, "fontsize", 20, "ticklength", [0.025, 0.25])
 
-figure(2)
-plot(x,Silo.p,'-','linewidth', 3)
-ylabel('Hole Concentration [m^{-3}]')
-xlabel('Position [nm]')
+%figure(2)
+%plot(x,Silo.p,'-','linewidth', 3)
+%ylabel('Hole Concentration [m^{-3}]')
+%xlabel('Position [nm]')
 %axis ("tic", "tight");
-set(gca, "linewidth", 2, "fontsize", 20, "ticklength", [0.025, 0.25])
+%set(gca, "linewidth", 2, "fontsize", 20, "ticklength", [0.025, 0.25])
 
-figure(3)
-plot(x,Ec,'linewidth', 3); hold on
-plot(x,Ev,'linewidth', 3); hold on
-plot(x,Ef,'--','linewidth', 3); hold on
+%figure(3)
+%plot(x,Ec,'linewidth', 3); hold on
+%plot(x,Ev,'linewidth', 3); hold on
+%plot(x,Ef,'--','linewidth', 3); hold on
 
 
 if (Sims_Constant.eQuantumCorrection == 1)
@@ -68,11 +69,11 @@ if (Sims_Constant.eQuantumCorrection == 1)
   %plot(x, abs(Silo.hEigenVector(1,1,:)).^2, '--','linewidth', 3); hold on;
   %plot(x, abs(Silo.hEigenVector(1,2,:)).^2, 'o','linewidth', 3); hold on;
   EV1(1:length(Silo.EigenVector(1,1,:)),1) = Silo.EigenVector(Valley,1,:);
-  plot(x,EV1,'-','linewidth', 3);
-  EV2(1:length(Silo.EigenVector(1,1,:)),1) = Silo.EigenVector(Valley,2,:);
-  plot(x,EV2,'--','linewidth', 3);
-  EV3(1:length(Silo.EigenVector(1,1,:)),1) = Silo.EigenVector(Valley,3,:);
-  plot(x,EV3,'--','linewidth', 3);
+  semilogy(x,EV1.*EV1,'o-','linewidth', 3);
+  % EV2(1:length(Silo.EigenVector(1,1,:)),1) = Silo.EigenVector(Valley,2,:);
+  % plot(x,EV2,'--','linewidth', 3);
+  % EV3(1:length(Silo.EigenVector(1,1,:)),1) = Silo.EigenVector(Valley,3,:);
+  % plot(x,EV3,'--','linewidth', 3);
 %   EV4(1:length(Silo.EigenVector(1,1,:)),1) = Silo.EigenVector(Valley,4,:);
 %   plot(x,EV4,'--','linewidth', 3);
 %   EV5(1:length(Silo.EigenVector(1,1,:)),1) = Silo.EigenVector(Valley,5,:);
